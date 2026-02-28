@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>银河王者·王者纪 / Galaxy King Chronicles</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=Cinzel+Decorative:wght@400;700&family=Noto+Sans+JP:wght@300;400;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#000;overflow:hidden;font-family:'Noto Serif SC',serif;user-select:none;}
+#gameCanvas{display:block;margin:0 auto;background:#060612;image-rendering:pixelated;}
+#overlay{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;}
+#ui{position:absolute;top:10px;left:10px;color:#e8d5a0;font-size:13px;pointer-events:none;text-shadow:0 0 8px #000;}
+#langBar{position:absolute;top:10px;right:10px;}
+#langBar button{background:rgba(20,15,40,0.85);border:1px solid #4a3870;color:#c8b8f0;padding:4px 10px;margin:0 2px;cursor:pointer;font-size:12px;border-radius:3px;font-family:'Noto Serif SC',serif;transition:all 0.2s;}
+#langBar button:hover,#langBar button.active{background:#4a3870;color:#fff;border-color:#8060c0;}
+#dialogBox{
+  position:absolute;bottom:0;left:0;right:0;
+  background:linear-gradient(180deg,rgba(5,3,20,0.0) 0%,rgba(5,3,20,0.97) 12px);
+  border-top:2px solid #5a4080;
+  padding:18px 30px 20px;
+  display:none;
+  pointer-events:all;
+  min-height:120px;
+  max-height:180px;
+}
+#dialogSpeaker{color:#f0c040;font-size:15px;font-weight:700;margin-bottom:6px;text-shadow:0 0 12px #f0c04088;}
+#dialogText{color:#e8e0d0;font-size:14px;line-height:1.7;min-height:50px;}
+#dialogChoices{margin-top:10px;}
+.choice-btn{
+  display:inline-block;background:rgba(60,40,100,0.8);border:1px solid #7060a0;
+  color:#d0c8ff;padding:5px 16px;margin:3px 5px 3px 0;cursor:pointer;
+  font-size:13px;border-radius:4px;font-family:'Noto Serif SC',serif;
+  transition:all 0.2s;pointer-events:all;
+}
+.choice-btn:hover{background:#5040a0;border-color:#c0a0ff;color:#fff;}
+#dialogHint{color:#806090;font-size:11px;position:absolute;bottom:6px;right:14px;}
+#menuScreen{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  background:radial-gradient(ellipse at 50% 30%,#0a0625 0%,#020108 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  pointer-events:all;
+}
+#menuTitle{
+  font-family:'Cinzel Decorative',serif;
+  font-size:clamp(22px,4vw,42px);color:#c8a840;
+  text-shadow:0 0 30px #c8a84088,0 0 60px #c8a84044;
+  letter-spacing:0.08em;text-align:center;margin-bottom:6px;
+}
+#menuSubtitle{color:#7060a0;font-size:14px;letter-spacing:0.2em;margin-bottom:40px;}
+.menu-btn{
+  background:linear-gradient(135deg,rgba(50,30,80,0.9),rgba(30,15,60,0.9));
+  border:1px solid #5a4080;color:#d0c0ff;padding:11px 40px;
+  margin:6px;cursor:pointer;font-size:15px;border-radius:6px;
+  font-family:'Noto Serif SC',serif;width:240px;text-align:center;
+  transition:all 0.25s;letter-spacing:0.05em;
+}
+.menu-btn:hover{background:linear-gradient(135deg,rgba(90,60,140,0.95),rgba(60,30,110,0.95));border-color:#a080e0;color:#fff;transform:translateY(-1px);box-shadow:0 4px 20px #6040a044;}
+#slotScreen,#nameScreen,#genderScreen{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  background:rgba(3,2,12,0.96);
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  pointer-events:all;
+}
+#slotScreen h2,#nameScreen h2,#genderScreen h2{color:#c8a840;font-size:20px;margin-bottom:24px;font-family:'Cinzel Decorative',serif;}
+.slot-btn{
+  background:rgba(20,12,45,0.9);border:1px solid #4a3870;color:#b0a0d0;
+  padding:12px 30px;margin:6px;cursor:pointer;font-size:14px;border-radius:5px;
+  width:220px;text-align:left;font-family:'Noto Serif SC',serif;transition:all 0.2s;
+}
+.slot-btn:hover{background:rgba(50,30,90,0.95);border-color:#8060c0;color:#fff;}
+#nameInput{
+  background:rgba(20,12,45,0.9);border:1px solid #5a4080;color:#e0d8ff;
+  padding:10px 16px;font-size:16px;border-radius:5px;width:240px;
+  font-family:'Noto Serif SC',serif;margin-bottom:16px;outline:none;
+}
+#nameInput:focus{border-color:#9070d0;box-shadow:0 0 10px #6040a055;}
+.gender-btn{
+  background:rgba(30,15,60,0.9);border:1px solid #5a4080;color:#d0c0ff;
+  padding:14px 36px;margin:8px;cursor:pointer;font-size:15px;border-radius:6px;
+  font-family:'Noto Serif SC',serif;transition:all 0.2s;min-width:180px;
+}
+.gender-btn:hover{background:rgba(70,40,120,0.95);border-color:#9070e0;color:#fff;}
+#hpBar{width:160px;height:10px;background:#1a0a20;border:1px solid #4a3060;border-radius:5px;overflow:hidden;display:inline-block;vertical-align:middle;}
+#hpFill{height:100%;background:linear-gradient(90deg,#c02020,#ff4060);transition:width 0.3s;}
+#bossHpBar{width:260px;height:12px;background:#200a10;border:1px solid #6a2040;border-radius:6px;overflow:hidden;display:inline-block;vertical-align:middle;}
+#bossHpFill{height:100%;background:linear-gradient(90deg,#800000,#c00030,#ff0050);transition:width 0.4s;}
+#msgFlash{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#f0d060;font-size:20px;font-family:'Cinzel Decorative',serif;text-shadow:0 0 20px #f0d06099;opacity:0;transition:opacity 0.5s;pointer-events:none;text-align:center;white-space:nowrap;}
+#chapterTitle{position:absolute;top:0;left:0;width:100%;height:100%;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,0.7);pointer-events:none;}
+#chapterTitleText{font-family:'Cinzel Decorative',serif;font-size:28px;color:#c8a840;text-shadow:0 0 30px #c8a84099;opacity:0;transform:translateY(20px);transition:all 1s;}
+#chapterSubText{font-size:14px;color:#806090;margin-top:10px;opacity:0;transition:all 1s 0.3s;letter-spacing:0.2em;}
+#achieveNotif{position:absolute;top:60px;right:10px;background:rgba(20,12,45,0.95);border:1px solid #5a8040;color:#90e060;padding:8px 14px;border-radius:5px;font-size:12px;display:none;pointer-events:none;max-width:200px;}
+#mapLabel{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);color:#6050a0;font-size:11px;letter-spacing:0.15em;pointer-events:none;}
+#controlHint{position:absolute;bottom:30px;right:10px;color:#4a3860;font-size:10px;line-height:1.8;pointer-events:none;text-align:right;}
+#endingScreen{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0);display:none;flex-direction:column;align-items:center;justify-content:center;pointer-events:all;transition:background 2s;}
+#endingText{color:#c8a840;font-family:'Cinzel Decorative',serif;font-size:22px;text-align:center;opacity:0;text-shadow:0 0 30px #c8a84077;line-height:2;transition:opacity 2s;}
+#stars{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;}
+</style>
+</head>
+<body>
+<canvas id="gameCanvas"></canvas>
+<svg id="stars" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;"></svg>
+<div id="ui">
+  <div id="hpRow" style="display:none;">
+    <span id="hpLabel">HP </span><div id="hpBar"><div id="hpFill" style="width:100%"></div></div>
+    <span id="hpNum" style="margin-left:5px;font-size:12px;">100/100</span>
+  </div>
+  <div id="bossHpRow" style="display:none;margin-top:6px;">
+    <span id="bossLabel" style="color:#c04060;font-size:12px;">BOSS </span>
+    <div id="bossHpBar"><div id="bossHpFill" style="width:100%"></div></div>
+    <span id="bossHpNum" style="margin-left:5px;font-size:11px;color:#c04060;"></span>
+  </div>
+  <div id="statsRow" style="margin-top:6px;font-size:12px;color:#907090;display:none;">
+    <span id="chapterLabel"></span> | 
+    <span id="loveLabel"></span> | 
+    <span id="skillLabel"></span>
+  </div>
+</div>
+<div id="langBar">
+  <button onclick="setLang('zh')" id="btn_zh" class="active">中文</button>
+  <button onclick="setLang('jp')" id="btn_jp">日本語</button>
+  <button onclick="setLang('en')" id="btn_en">English</button>
+</div>
+<canvas id="gameCanvas" style="display:none;"></canvas>
+<div id="msgFlash"></div>
+<div id="achieveNotif"></div>
+<div id="mapLabel"></div>
+<div id="controlHint"></div>
+<div id="chapterTitle"><div id="chapterTitleText"></div><div id="chapterSubText"></div></div>
+<div id="dialogBox">
+  <div id="dialogSpeaker"></div>
+  <div id="dialogText"></div>
+  <div id="dialogChoices"></div>
+  <div id="dialogHint"></div>
+</div>
+<div id="menuScreen">
+  <div id="menuTitle">银河王者·王者纪</div>
+  <div id="menuSubtitle">GALAXY KING CHRONICLES</div>
+  <button class="menu-btn" onclick="showSlots(false)" id="newGameBtn">新游戏 / New Game</button>
+  <button class="menu-btn" onclick="showSlots(true)" id="loadGameBtn">继续 / Load Game</button>
+  <div style="margin-top:24px;display:flex;gap:8px;" id="menuLangBtns">
+    <button class="menu-btn" style="width:auto;padding:8px 18px;font-size:13px;" onclick="setLang('zh')">中文</button>
+    <button class="menu-btn" style="width:auto;padding:8px 18px;font-size:13px;" onclick="setLang('jp')">日本語</button>
+    <button class="menu-btn" style="width:auto;padding:8px 18px;font-size:13px;" onclick="setLang('en')">English</button>
+  </div>
+</div>
+<div id="slotScreen">
+  <h2 id="slotTitle">选择存档槽</h2>
+  <div id="slotList"></div>
+  <button class="menu-btn" style="margin-top:16px;" onclick="hideSlots()">返回 / Back</button>
+</div>
+<div id="nameScreen">
+  <h2 id="nameTitle">为你的主角命名</h2>
+  <input id="nameInput" type="text" maxlength="10" placeholder="输入名字...">
+  <button class="menu-btn" onclick="confirmName()">确认 / Confirm</button>
+</div>
+<div id="genderScreen">
+  <h2 id="genderTitle">选择主角</h2>
+  <button class="gender-btn" onclick="confirmGender('male')" id="genderMale">男主角 / Male</button>
+  <button class="gender-btn" onclick="confirmGender('female')" id="genderFemale">女主角 / Female</button>
+</div>
+<div id="endingScreen">
+  <div id="endingText"></div>
+</div>
+
+<script>
+// ============================================================
+// CONSTANTS - Fixed names never translated
+// ============================================================
+const MASTER_NAME = "韓為畴";
+const WIFE1 = "LISA";
+const WIFE2 = "苍井空";
+const HEROINE = "李雅英";
+const ALIEN_KING = "Claude";
+const PLAYER_NICK = "阿勇";
+const CAT_OLD_OWNER = "上杉和也";
+
+const CAT = { zh:"胖奇", jp:"パンチ", en:"Punch" };
+
+// ============================================================
+// LOCALIZATION
+// ============================================================
+const LANG_DATA = {
+zh:{
+  newGame:"新游戏",load:"继续游戏",back:"返回",
+  slotTitle:"选择存档槽",slot:"存档",nameTitle:"为主角命名",namePH:"输入名字...",
+  genderTitle:"选择主角",male:"男主角",female:"女主角",confirm:"确认",
+  hp:"生命",love:"好感",chapter:"第",chapterSfx:"章",
+  skill:"技能",boss:"BOSS",
+  controlHint:"← → 移动 | ↑/Space 跳跃 | Z 攻击 | X 冲刺 | H 血瓶 | K 技能 | M 星图",
+  mapNames:["废弃训练场","赤焰山谷","镜像森林","天空遗迹","机械城","冰封宫殿","雷暴高塔","幻梦剧院","深海遗址","龙之祭坛","时间回廊","星界神殿","外星终章"],
+  bossNames:["子鼠","丑牛","寅虎","卯兔","辰龙","巳蛇","午马","未羊","申猴","酉鸡","戌狗","亥猪",ALIEN_KING],
+  achieve:"成就解锁",
+  gameOver:"你倒下了…但星魂不灭。",
+  continuePrompt:"点击继续 / Click to continue",
+  // Dialog lines
+  intro1:`${MASTER_NAME}…这个世界正面临危机。`,
+  intro2:`外星王「${ALIEN_KING}」意图重启宇宙。`,
+  intro3:`${HEROINE}是开启星门的关键所在。`,
+  intro4:`你，只是这世界的普通人。但命运选择了你。`,
+  master_first:`${MASTER_NAME}：鸡蛋，从外打破是食物；从内打破，是新生。`,
+  master_nick:(n)=>`${MASTER_NAME}：别紧张，${n}……就叫你阿勇吧。`,
+  lisa_first:`${WIFE1}：你是为爱而战，还是为自己？`,
+  sora_first:`${WIFE2}：正义不是胜利，是选择。`,
+  heroine_q:`${HEROINE}：如果我不是现在的我，你还会选择我吗？`,
+  cat_first:(c)=>`${c}：轮回不是直线，是圆。`,
+  cat_owner:(c)=>`【${c}曾是${CAT_OLD_OWNER}的猫，某日偶然间被${MASTER_NAME}看到，就这样被收养了。】`,
+  boss_appear:(b)=>`${b} 出现了！`,
+  boss_phase2:`Boss进入第二阶段！`,
+  boss_phase3:`Boss进入最终阶段！`,
+  master_save:`${MASTER_NAME}：还没到你倒下的时候，${PLAYER_NICK}。`,
+  final_king:`${MASTER_NAME}：王将见王。`,
+  final_claude:`${ALIEN_KING}：韓為畴……你还活着。`,
+  final_master2:`${MASTER_NAME}：因为，这是他的时代。`,
+  final_egg:`${MASTER_NAME}：鸡蛋，自己破开。`,
+  lisa_assist:`${WIFE1}：火焰不会熄灭！`,
+  sora_assist:`${WIFE2}：这次，不再让历史重演。`,
+  heroine_awaken:`${HEROINE}：我和你一起！星门共鸣！`,
+  cat_final:(c)=>`${c}：轮回结束了。`,
+  ending_normal:`宇宙恢复了平静。\n普通结局`,
+  ending_love:`${HEROINE}留在了这个世界。\n${HEROINE}轻声说："我选择了你。"\n爱情结局`,
+  ending_true:`宇宙不是命运，是选择。\n王者纪·真结局达成`,
+  ending_inherit:`${MASTER_NAME}：今日之后，我不再是王。他才是。\n传承结局`,
+  potion_empty:`血瓶用尽！`,
+  skill_unlocked:(s)=>`技能解锁：${s}`,
+  quest_done:(q)=>`支线完成：${q}`,
+  hidden_weapon:`你发现了隐藏武器：星核之刃！攻击力大幅提升！`,
+  lisaQuest_detail:`${WIFE1}：通过火焰试炼，不被击中3次以上。准备好了吗？`,
+  soraQuest_detail:`${WIFE2}：我要测试你的实力。在星庭，我们来一场试炼。`,
+  catQuest_done:(c)=>`与${c}的羁绊加深了。${c}对你竖起了尾巴。`,
+  love_up:`与${HEROINE}的好感提升！`,
+  love_max:`${HEROINE}的心已与你共鸣！`,
+  master_funny1:`${MASTER_NAME}（偷看${WIFE1}）：唉，${WIFE1}又在发火了…美啊。${WIFE2}（出现）：你说什么？！${MASTER_NAME}：……没什么。`,
+  master_funny2:`${MASTER_NAME}：${PLAYER_NICK}，你记住，男人要正义。然后他偷偷看了一眼${HEROINE}的方向。${WIFE1}（突然出现）：老实点！`,
+  chapter_titles:[
+    "废弃训练场","赤焰山谷","镜像森林","天空遗迹",
+    "机械城·子鼠","冰封宫殿·丑牛","雷暴高塔·寅虎","幻梦剧院",
+    "深海遗址","龙之祭坛·辰龙","时间回廊","星界神殿","外星终章·Claude"
+  ],
+  chapter_subs:[
+    "序章·星魂觉醒","试炼之火","镜中迷途","翱翔天际",
+    "十二生肖·其一","十二生肖·其二","十二生肖·其三","记忆与爱",
+    "深渊之秘","十二生肖·辰龙","时间的裂缝","星界之战","王将见王"
+  ],
+},
+jp:{
+  newGame:"新しいゲーム",load:"続きから",back:"戻る",
+  slotTitle:"セーブスロット選択",slot:"スロット",nameTitle:"主人公の名前",namePH:"名前を入力...",
+  genderTitle:"主人公選択",male:"男主人公",female:"女主人公",confirm:"確定",
+  hp:"体力",love:"好感",chapter:"第",chapterSfx:"章",
+  skill:"スキル",boss:"BOSS",
+  controlHint:"← → 移動 | ↑/Space ジャンプ | Z 攻撃 | X ダッシュ | H ポーション | K スキル | M マップ",
+  mapNames:["廃訓練場","赤炎渓谷","鏡の森","天空遺跡","機械都市","氷の宮殿","雷暴塔","夢幻劇場","深海遺跡","龍の祭壇","時間回廊","星界神殿","異星終章"],
+  bossNames:["子鼠","丑牛","寅虎","卯兔","辰龙","巳蛇","午马","未羊","申猴","酉鸡","戌狗","亥猪",ALIEN_KING],
+  achieve:"実績解除",
+  gameOver:"倒れた…しかし星魂は消えない。",
+  continuePrompt:"クリックして続ける / Click to continue",
+  intro1:`${MASTER_NAME}…この世界が危機に瀕している。`,
+  intro2:`星域王「${ALIEN_KING}」が宇宙を再起動しようとしている。`,
+  intro3:`${HEROINE}は星門を開く鍵だ。`,
+  intro4:`あなたはただの人間だった。しかし運命があなたを選んだ。`,
+  master_first:`${MASTER_NAME}：卵は外から割られれば食べ物だ。内から割れば、新しい命だ。`,
+  master_nick:(n)=>`${MASTER_NAME}：緊張するな、${n}…アヨンと呼ぼう。`,
+  lisa_first:`${WIFE1}：愛のために戦うのか、自分のために戦うのか？`,
+  sora_first:`${WIFE2}：正義とは勝利ではなく、選択だ。`,
+  heroine_q:`${HEROINE}：今の私でなかったとしても、あなたは私を選んでくれる？`,
+  cat_first:(c)=>`${c}：輪廻は直線ではない、円だ。`,
+  cat_owner:(c)=>`【${c}はかつて${CAT_OLD_OWNER}の猫だった。ある日偶然${MASTER_NAME}に見つけられ、引き取られた。】`,
+  boss_appear:(b)=>`${b}が現れた！`,
+  boss_phase2:`Bossが第二段階に入った！`,
+  boss_phase3:`Bossが最終段階に入った！`,
+  master_save:`${MASTER_NAME}：まだ倒れる時じゃない、阿勇。`,
+  final_king:`${MASTER_NAME}：王将見王。`,
+  final_claude:`${ALIEN_KING}：韓為畴…まだ生きていたか。`,
+  final_master2:`${MASTER_NAME}：なぜなら、これは彼の時代だからだ。`,
+  final_egg:`${MASTER_NAME}：卵は、自分で割れ。`,
+  lisa_assist:`${WIFE1}：炎は消えない！`,
+  sora_assist:`${WIFE2}：今度こそ、歴史を繰り返さない。`,
+  heroine_awaken:`${HEROINE}：一緒に行く！星門共鳴！`,
+  cat_final:(c)=>`${c}：輪廻が終わった。`,
+  ending_normal:`宇宙は平穏を取り戻した。\n通常エンディング`,
+  ending_love:`${HEROINE}はこの世界に残った。\n「あなたを選んだ。」\n愛エンディング`,
+  ending_true:`宇宙は運命ではなく、選択だ。\n王者纪·真エンディング達成`,
+  ending_inherit:`${MASTER_NAME}：今日以降、私はもう王ではない。彼こそが王だ。\n継承エンディング`,
+  potion_empty:`ポーションがない！`,
+  skill_unlocked:(s)=>`スキル解除：${s}`,
+  quest_done:(q)=>`サブクエスト完了：${q}`,
+  hidden_weapon:`隠し武器発見：星核の刃！攻撃力大幅上昇！`,
+  lisaQuest_detail:`${WIFE1}：炎の試練を通れ。3回以上被弾するな。準備はいい？`,
+  soraQuest_detail:`${WIFE2}：実力を試す。星庭での試練だ。`,
+  catQuest_done:(c)=>`${c}との絆が深まった。${c}があなたに向かって尻尾を立てた。`,
+  love_up:`${HEROINE}への好感度アップ！`,
+  love_max:`${HEROINE}の心があなたと共鳴した！`,
+  master_funny1:`${MASTER_NAME}（${WIFE1}をこっそり見る）：ふぅ、また怒ってる…美しい。${WIFE2}（現れる）：何を言ってたの？！${MASTER_NAME}：…何でも。`,
+  master_funny2:`${MASTER_NAME}：阿勇、男は正義を守れ。そっとして${HEROINE}の方向を見た。${WIFE1}（突然現れる）：何してんの！`,
+  chapter_titles:[
+    "廃訓練場","赤炎渓谷","鏡の森","天空遺跡",
+    "機械都市·子鼠","氷の宮殿·丑牛","雷暴塔·寅虎","夢幻劇場",
+    "深海遺跡","龍の祭壇·辰龙","時間回廊","星界神殿","異星終章·Claude"
+  ],
+  chapter_subs:[
+    "序章·星魂覚醒","試練の炎","鏡の迷路","大空を翔る",
+    "十二支·一","十二支·二","十二支·三","記憶と愛",
+    "深淵の秘密","十二支·辰龙","時の亀裂","星界の戦","王将見王"
+  ],
+},
+en:{
+  newGame:"New Game",load:"Load Game",back:"Back",
+  slotTitle:"Choose Save Slot",slot:"Slot",nameTitle:"Name Your Hero",namePH:"Enter name...",
+  genderTitle:"Choose Hero",male:"Male Hero",female:"Female Hero",confirm:"Confirm",
+  hp:"HP",love:"Love",chapter:"Ch.",chapterSfx:"",
+  skill:"Skills",boss:"BOSS",
+  controlHint:"← → Move | ↑/Space Jump | Z Attack | X Dash | H Potion | K Skill | M Map",
+  mapNames:["Training Ruins","Scarlet Valley","Mirror Forest","Sky Relics","Machine City","Ice Palace","Storm Tower","Dream Theater","Deep Sea Ruins","Dragon Altar","Time Corridor","Star Temple","Alien Finale"],
+  bossNames:["Rat","Ox","Tiger","Rabbit","Dragon","Snake","Horse","Goat","Monkey","Rooster","Dog","Pig",ALIEN_KING],
+  achieve:"Achievement Unlocked",
+  gameOver:"You fell… but your soul lives on.",
+  continuePrompt:"Click to continue",
+  intro1:`${MASTER_NAME}… this world faces a great crisis.`,
+  intro2:`The alien king 「${ALIEN_KING}」 seeks to restart the universe.`,
+  intro3:`${HEROINE} holds the key to the Star Gate.`,
+  intro4:`You were just an ordinary person. But fate chose you.`,
+  master_first:`${MASTER_NAME}: An egg broken from outside is food. Broken from within — it is new life.`,
+  master_nick:(n)=>`${MASTER_NAME}: Relax, ${n}… I'll call you Ayong.`,
+  lisa_first:`${WIFE1}: Are you fighting for love, or for yourself?`,
+  sora_first:`${WIFE2}: Justice is not victory. It is choice.`,
+  heroine_q:`${HEROINE}: If I weren't who I am now, would you still choose me?`,
+  cat_first:(c)=>`${c}: The cycle is not a line. It's a circle.`,
+  cat_owner:(c)=>`[${c} once belonged to ${CAT_OLD_OWNER}. One day, by chance, ${MASTER_NAME} spotted the cat and took it in.]`,
+  boss_appear:(b)=>`${b} appears!`,
+  boss_phase2:`Boss enters Phase 2!`,
+  boss_phase3:`Boss enters Final Phase!`,
+  master_save:`${MASTER_NAME}: Not your time yet, Ayong.`,
+  final_king:`${MASTER_NAME}: King meets King.`,
+  final_claude:`${ALIEN_KING}: 韓為畴… you're still alive.`,
+  final_master2:`${MASTER_NAME}: Because this is his era.`,
+  final_egg:`${MASTER_NAME}: Break the shell yourself.`,
+  lisa_assist:`${WIFE1}: The flame never dies!`,
+  sora_assist:`${WIFE2}: History will not repeat itself.`,
+  heroine_awaken:`${HEROINE}: Together! Star Gate Resonance!`,
+  cat_final:(c)=>`${c}: The cycle has ended.`,
+  ending_normal:`The universe returned to peace.\nNormal Ending`,
+  ending_love:`${HEROINE} stayed in this world.\n"I chose you."\nLove Ending`,
+  ending_true:`The universe is not fate — it is choice.\nGalaxy King · True Ending`,
+  ending_inherit:`${MASTER_NAME}: After today, I am no longer king. He is.\nInheritance Ending`,
+  potion_empty:`No potions left!`,
+  skill_unlocked:(s)=>`Skill Unlocked: ${s}`,
+  quest_done:(q)=>`Side Quest Complete: ${q}`,
+  hidden_weapon:`Hidden weapon found: Star Core Blade! Attack power greatly increased!`,
+  lisaQuest_detail:`${WIFE1}: Pass the fire trial — don't get hit more than 3 times. Ready?`,
+  soraQuest_detail:`${WIFE2}: I'll test your strength. A trial in the Star Garden.`,
+  catQuest_done:(c)=>`Bond deepened with ${c}. ${c} flicked its tail at you.`,
+  love_up:`Affection with ${HEROINE} increased!`,
+  love_max:`${HEROINE}'s heart resonates with yours!`,
+  master_funny1:`${MASTER_NAME} (sneaking a glance at ${WIFE1}): Sigh… she's angry again… stunning. ${WIFE2} (appears): What did you say?! ${MASTER_NAME}: …Nothing.`,
+  master_funny2:`${MASTER_NAME}: Ayong, a man must stand for justice. He quietly glanced toward ${HEROINE}. ${WIFE1} (suddenly appears): Hey! Eyes forward!`,
+  chapter_titles:[
+    "Training Ruins","Scarlet Valley","Mirror Forest","Sky Relics",
+    "Machine City·Rat","Ice Palace·Ox","Storm Tower·Tiger","Dream Theater",
+    "Deep Sea Ruins","Dragon Altar·Dragon","Time Corridor","Star Temple","Alien Finale·Claude"
+  ],
+  chapter_subs:[
+    "Prologue·Soul Awakens","Trial of Fire","Lost in Mirrors","Soaring Sky",
+    "Zodiac·I","Zodiac·II","Zodiac·III","Memory & Love",
+    "Abyss Secret","Zodiac·Dragon","Cracks in Time","Star Temple War","King Meets King"
+  ],
+}
+};
+
+// ============================================================
+// GAME STATE
+// ============================================================
+let lang = 'zh';
+let G = {}; // main game state
+let saveSlot = 1;
+let pendingLoad = false;
+let gameStarted = false;
+let playerName = "";
+let playerGender = "male";
+
+function t(key,...args){
+  const ld = LANG_DATA[lang];
+  let val = ld[key];
+  if(val === undefined) return key;
+  if(typeof val === 'function') return val(...args);
+  return val;
+}
+
+function setLang(l){
+  lang = l;
+  ['zh','jp','en'].forEach(x=>{
+    const b = document.getElementById('btn_'+x);
+    if(b) b.classList.toggle('active', x===l);
+  });
+  if(gameStarted) updateUI();
+}
+
+// ============================================================
+// SAVE / LOAD
+// ============================================================
+function buildSaveData(){
+  return {
+    lang, playerName, playerGender,
+    chapter: G.chapter, love: G.love,
+    hp: G.player.hp, maxHp: G.player.maxHp,
+    potions: G.player.potions,
+    skills: G.skills, quests: G.quests,
+    flags: G.flags, fate: G.fate,
+    affection: G.affection,
+    achievements: G.achievements,
+    timestamp: Date.now()
+  };
+}
+
+function saveGame(slot){
+  localStorage.setItem('gkc_save'+slot, JSON.stringify(buildSaveData()));
+}
+
+function loadSaveData(slot){
+  const raw = localStorage.getItem('gkc_save'+slot);
+  if(!raw) return null;
+  try{ return JSON.parse(raw); }catch(e){ return null; }
+}
+
+function applyLoad(data){
+  lang = data.lang || 'zh';
+  playerName = data.playerName || '勇者';
+  playerGender = data.playerGender || 'male';
+  G.chapter = data.chapter || 1;
+  G.love = data.love || 0;
+  G.player.hp = data.hp || G.player.maxHp;
+  G.player.maxHp = data.maxHp || 100;
+  G.player.potions = data.potions !== undefined ? data.potions : 3;
+  G.skills = data.skills || { doubleJump:false, dash:false, timeStop:false, starBurst:false };
+  G.quests = data.quests || { lisa:false, sora:false, cat:false, heroine:false, hidden:false };
+  G.flags = data.flags || {};
+  G.fate = data.fate || 'neutral';
+  G.affection = data.affection || { a:0, b:0 };
+  G.achievements = data.achievements || [];
+}
+
+// ============================================================
+// CANVAS & RENDERING
+// ============================================================
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+let W = 960, H = 540;
+
+function resizeCanvas(){
+  const sw = window.innerWidth, sh = window.innerHeight;
+  const scale = Math.min(sw/W, sh/H);
+  canvas.width = W; canvas.height = H;
+  canvas.style.width = (W*scale)+'px';
+  canvas.style.height = (H*scale)+'px';
+  canvas.style.position = 'absolute';
+  canvas.style.top = ((sh - H*scale)/2)+'px';
+  canvas.style.left = ((sw - W*scale)/2)+'px';
+  canvas.style.display = 'block';
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+// ============================================================
+// STARS BACKGROUND (SVG)
+// ============================================================
+function buildStars(){
+  const svg = document.getElementById('stars');
+  svg.style.width = window.innerWidth+'px';
+  svg.style.height = window.innerHeight+'px';
+  let html = '';
+  for(let i=0;i<200;i++){
+    const x = Math.random()*100;
+    const y = Math.random()*100;
+    const r = Math.random()*1.5+0.3;
+    const op = Math.random()*0.7+0.1;
+    html += `<circle cx="${x}%" cy="${y}%" r="${r}" fill="white" opacity="${op.toFixed(2)}" style="animation:twinkle ${(Math.random()*3+1).toFixed(1)}s ease-in-out infinite alternate;animation-delay:${(Math.random()*3).toFixed(1)}s"/>`;
+  }
+  svg.innerHTML = html;
+}
+buildStars();
+
+const styleEl = document.createElement('style');
+styleEl.textContent = `@keyframes twinkle{from{opacity:0.1}to{opacity:0.9}}`;
+document.head.appendChild(styleEl);
+
+// ============================================================
+// INPUT
+// ============================================================
+const KEYS = {};
+const KEYS_PRESSED = {};
+document.addEventListener('keydown', e=>{
+  if(!KEYS[e.code]){ KEYS_PRESSED[e.code]=true; }
+  KEYS[e.code]=true;
+  e.preventDefault && ['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code) && e.preventDefault();
+});
+document.addEventListener('keyup', e=>{ KEYS[e.code]=false; });
+
+function keyDown(c){ return !!KEYS[c]; }
+function keyPressed(c){ const v=!!KEYS_PRESSED[c]; KEYS_PRESSED[c]=false; return v; }
+
+// ============================================================
+// MENU & SLOT FLOW
+// ============================================================
+function showMenu(){
+  document.getElementById('menuScreen').style.display='flex';
+}
+
+function showSlots(isLoad){
+  pendingLoad = isLoad;
+  document.getElementById('menuScreen').style.display='none';
+  const ss = document.getElementById('slotScreen');
+  ss.style.display='flex';
+  document.getElementById('slotTitle').textContent = isLoad ? t('slotTitle') : t('slotTitle');
+  const list = document.getElementById('slotList');
+  list.innerHTML='';
+  for(let i=1;i<=3;i++){
+    const data = loadSaveData(i);
+    const btn = document.createElement('button');
+    btn.className='slot-btn';
+    let info = `${t('slot')} ${i}`;
+    if(data){
+      const d = new Date(data.timestamp||0);
+      info += ` — ${LANG_DATA[data.lang||'zh'].chapter||'Ch.'}${data.chapter||1} | ${d.getMonth()+1}/${d.getDate()}`;
+    } else {
+      info += isLoad ? ' [空]' : ' [新]';
+    }
+    btn.textContent = info;
+    btn.onclick = ()=> slotSelected(i, isLoad, !!data);
+    list.appendChild(btn);
+  }
+}
+
+function slotSelected(slot, isLoad, hasData){
+  saveSlot = slot;
+  if(isLoad && hasData){
+    const ss = document.getElementById('slotScreen'); ss.style.display='none';
+    initGame();
+    const data = loadSaveData(slot);
+    applyLoad(data);
+    startChapter(G.chapter);
+  } else if(!isLoad){
+    const ss = document.getElementById('slotScreen'); ss.style.display='none';
+    document.getElementById('nameScreen').style.display='flex';
+    document.getElementById('nameTitle').textContent = t('nameTitle');
+    document.getElementById('nameInput').placeholder = t('namePH');
+  }
+}
+
+function hideSlots(){
+  document.getElementById('slotScreen').style.display='none';
+  document.getElementById('menuScreen').style.display='flex';
+}
+
+function confirmName(){
+  const val = document.getElementById('nameInput').value.trim();
+  playerName = val || (lang==='en'?'Hero':lang==='jp'?'勇者':'勇者');
+  document.getElementById('nameScreen').style.display='none';
+  document.getElementById('genderScreen').style.display='flex';
+  document.getElementById('genderTitle').textContent = t('genderTitle');
+  document.getElementById('genderMale').textContent = t('male');
+  document.getElementById('genderFemale').textContent = t('female');
+}
+
+function confirmGender(g){
+  playerGender = g;
+  document.getElementById('genderScreen').style.display='none';
+  initGame();
+  startNewGame();
+}
+
+// ============================================================
+// GAME INIT
+// ============================================================
+function initGame(){
+  G = {
+    state: 'play', // play, dialog, paused, boss, gameover, ending
+    chapter: 1,
+    love: 0,
+    fate: 'neutral',
+    affection: { a:0, b:0 },
+    achievements: [],
+    flags: {},
+    quests: { lisa:false, sora:false, cat:false, heroine:false, hidden:false },
+    skills: { doubleJump:false, dash:false, timeStop:false, starBurst:false },
+    player: {
+      x:100, y:420, w:28, h:40,
+      vx:0, vy:0,
+      hp:100, maxHp:100,
+      onGround:false,
+      jumpCount:0,
+      dashing:false,
+      dashCooldown:0,
+      attackCooldown:0,
+      invincible:0,
+      potions:3,
+      attackPower:20,
+      facing:1,
+    },
+    camera:{ x:0, y:0 },
+    boss: null,
+    enemies:[],
+    bullets:[],
+    bossBullets:[],
+    particles:[],
+    platforms:[],
+    items:[],
+    mapW:2400, mapH:540,
+    shake:0,
+    dialogQueue:[],
+    currentDialog:null,
+    dialogCallback:null,
+    masterAppearCooldown:0,
+    bossPhase:1,
+    bossHit:0,
+    lisaTrialHits:0,
+    soraTrialActive:false,
+    endingType:null,
+  };
+  gameStarted = true;
+}
+
+// ============================================================
+// PLATFORM / MAP GENERATION
+// ============================================================
+function buildPlatforms(chapter){
+  const plats = [];
+  const W2 = G.mapW;
+  // ground
+  plats.push({x:0,y:500,w:W2,h:40,color:'#2a1a3a'});
+  // varied platforms per chapter feel
+  const seed = chapter * 137;
+  const rng = (n)=>((seed+n)*1664525+1013904223)%65536/65536;
+  const placements = [200,400,600,800,1000,1200,1400,1600,1800,2000,2200];
+  placements.forEach((bx,i)=>{
+    const py = 340 + Math.floor(rng(i*3)*140);
+    const pw = 80 + Math.floor(rng(i*3+1)*80);
+    plats.push({x:bx+Math.floor(rng(i)*60)-30, y:py, w:pw, h:16, color:'#3a2a5a'});
+    if(i%3===0){
+      plats.push({x:bx+pw+40,y:py-80,w:60,h:16,color:'#4a3a6a'});
+    }
+  });
+  return plats;
+}
+
+function buildEnemies(chapter){
+  const enms = [];
+  const count = 4 + chapter * 2;
+  for(let i=0;i<count;i++){
+    const x = 400 + i*160 + Math.random()*80;
+    const type = chapter <= 3 ? 'melee' : chapter<=7 ? (i%3===0?'ranged':'melee') : (i%4===0?'suicide':i%4===1?'ranged':'melee');
+    enms.push({
+      x, y:460, w:26, h:36,
+      hp: 20+chapter*8, maxHp:20+chapter*8,
+      vx: (Math.random()>0.5?1:-1)*(1+chapter*0.15),
+      vy:0, onGround:true,
+      type, facing:1,
+      attackCd:0, shootCd:0,
+      color: type==='melee'?'#c03030':type==='ranged'?'#3060c0':'#c06000',
+    });
+  }
+  return enms;
+}
+
+function buildBoss(chapter){
+  const bossIdx = Math.min(chapter-1, 12);
+  return {
+    x:1800, y:380, w:80, h:100,
+    hp:300+chapter*120, maxHp:300+chapter*120,
+    phase:1, phaseTrigger2:0.6, phaseTrigger3:0.3,
+    vx:2.5+chapter*0.2, vy:0,
+    onGround:true,
+    attackCd:0, shootCd:0, specialCd:0,
+    name: t('bossNames')[bossIdx],
+    color: chapter===13?'#8000c0':'#a01020',
+    facing:-1,
+    frozen:0, frozenByMaster:0,
+    chapterIdx: bossIdx,
+  };
+}
+
+function buildItems(chapter){
+  const items=[];
+  // Hidden weapon in chapter 5+ at x=1500
+  if(chapter>=5 && !G.flags.hiddenFound){
+    items.push({x:1500,y:465,w:22,h:22,type:'hidden_weapon',active:true});
+  }
+  // Potions
+  for(let i=0;i<2;i++){
+    items.push({x:300+i*600,y:470,w:18,h:18,type:'potion',active:true});
+  }
+  return items;
+}
+
+// ============================================================
+// CHAPTER START
+// ============================================================
+function startNewGame(){
+  G.chapter=1;
+  G.love=0;
+  G.flags={};
+  G.skills={ doubleJump:false, dash:false, timeStop:false, starBurst:false };
+  G.quests={ lisa:false, sora:false, cat:false, heroine:false, hidden:false };
+  startChapter(1);
+}
+
+function startChapter(ch){
+  G.chapter = ch;
+  G.state='play';
+  G.player.x=80; G.player.y=420;
+  G.player.vx=0; G.player.vy=0;
+  G.player.onGround=false; G.player.jumpCount=0;
+  G.player.invincible=0; G.player.dashing=false;
+  G.player.dashCooldown=0;
+  G.bullets=[];
+  G.bossBullets=[];
+  G.particles=[];
+  G.enemies=[];
+  G.boss=null;
+  G.items=[];
+  G.bossPhase=1;
+  G.shake=0;
+  G.mapW = 2400 + ch*100;
+  G.camera.x=0; G.camera.y=0;
+  G.masterAppearCooldown=0;
+
+  // Heal a bit on new chapter
+  G.player.hp = Math.min(G.player.maxHp, G.player.hp + 30);
+  if(ch===1) G.player.hp=G.player.maxHp;
+
+  G.platforms = buildPlatforms(ch);
+  G.enemies = buildEnemies(ch);
+  G.items = buildItems(ch);
+
+  saveGame(saveSlot);
+  updateUI();
+  showChapterTitle(ch, ()=>{
+    showChapterIntroDialogs(ch);
+  });
+  document.getElementById('controlHint').textContent = t('controlHint');
+  document.getElementById('mapLabel').textContent = (t('mapNames')[ch-1]||'');
+
+  if(!animRunning) startGameLoop();
+}
+
+function showChapterTitle(ch, cb){
+  const el = document.getElementById('chapterTitle');
+  const tt = document.getElementById('chapterTitleText');
+  const ts = document.getElementById('chapterSubText');
+  const titles = t('chapter_titles');
+  const subs = t('chapter_subs');
+  tt.textContent = `${t('chapter')}${ch}${t('chapterSfx')}　${titles[ch-1]||''}`;
+  ts.textContent = subs[ch-1]||'';
+  el.style.display='flex';
+  tt.style.opacity='0'; tt.style.transform='translateY(20px)';
+  ts.style.opacity='0';
+  setTimeout(()=>{ tt.style.opacity='1'; tt.style.transform='translateY(0)'; ts.style.opacity='1'; },80);
+  setTimeout(()=>{ tt.style.opacity='0'; ts.style.opacity='0'; },2400);
+  setTimeout(()=>{ el.style.display='none'; if(cb)cb(); },3000);
+}
+
+function showChapterIntroDialogs(ch){
+  const ld = LANG_DATA[lang];
+  if(ch===1){
+    queueDialogs([
+      {speaker:'', text:ld.intro1},
+      {speaker:'', text:ld.intro2},
+      {speaker:'', text:ld.intro3},
+      {speaker:'', text:ld.intro4},
+      {speaker:MASTER_NAME, text:ld.master_first},
+      {speaker:MASTER_NAME, text:ld.master_nick(playerName)},
+    ]);
+  } else if(ch===2){
+    queueDialogs([{speaker:WIFE1, text:ld.lisa_first}]);
+  } else if(ch===3){
+    const cn = CAT[lang];
+    queueDialogs([
+      {speaker:cn, text:ld.cat_first(cn)},
+      {speaker:'', text:ld.cat_owner(cn)},
+    ]);
+  } else if(ch===5){
+    queueDialogs([{speaker:WIFE1, text:ld.lisaQuest_detail}]);
+  } else if(ch===7){
+    queueDialogs([{speaker:MASTER_NAME, text:ld.master_first}]);
+  } else if(ch===8){
+    queueDialogs([
+      {speaker:HEROINE, text:ld.heroine_q},
+      {choices:[
+        {text:lang==='zh'?'无论在哪里':lang==='jp'?'どこにいても':'Wherever you are', action:()=>{ G.love+=20; G.affection.a+=10; flashMsg(ld.love_up); }},
+        {text:lang==='zh'?'我会等你':lang==='jp'?'あなたを待つ':'I\'ll wait for you', action:()=>{ G.love+=10; G.affection.a+=5; }},
+        {text:lang==='zh'?'不要说这种话':lang==='jp'?'そんなこと言わないで':'Don\'t say that', action:()=>{ G.love+=5; }},
+      ]},
+    ]);
+  } else if(ch===9){
+    queueDialogs([{speaker:WIFE2, text:ld.sora_first},{speaker:WIFE2, text:ld.soraQuest_detail}]);
+  } else if(ch===13){
+    // Final chapter intro already handled in boss spawn
+  }
+  // Occasional master funny moments
+  if([4,6,10].includes(ch)){
+    const funny = ch===4 ? ld.master_funny1 : ld.master_funny2;
+    setTimeout(()=>{
+      queueDialogs([{speaker:MASTER_NAME, text:funny}]);
+    }, 5000);
+  }
+}
+
+// ============================================================
+// DIALOG SYSTEM
+// ============================================================
+let dialogActive = false;
+let dialogQueue2 = [];
+let dialogChoicePending = false;
+
+function queueDialogs(items){
+  dialogQueue2 = dialogQueue2.concat(items);
+  if(!dialogActive) processNextDialog();
+}
+
+function processNextDialog(){
+  if(dialogQueue2.length===0){ dialogActive=false; hideDialog(); return; }
+  dialogActive=true;
+  const item = dialogQueue2.shift();
+  if(item.choices){
+    showDialogChoices(item.choices);
+  } else {
+    showDialogLine(item.speaker||'', item.text||'', item.cb);
+  }
+}
+
+function showDialogLine(speaker, text, cb){
+  const box=document.getElementById('dialogBox');
+  const sp=document.getElementById('dialogSpeaker');
+  const tx=document.getElementById('dialogText');
+  const ch=document.getElementById('dialogChoices');
+  const ht=document.getElementById('dialogHint');
+  sp.textContent = speaker;
+  tx.textContent = text;
+  ch.innerHTML='';
+  ht.textContent = t('continuePrompt');
+  box.style.display='block';
+  dialogChoicePending=false;
+  G.state='dialog';
+
+  const handler = ()=>{
+    box.removeEventListener('click',handler);
+    if(cb) cb();
+    processNextDialog();
+  };
+  box.addEventListener('click',handler);
+}
+
+function showDialogChoices(choices){
+  const box=document.getElementById('dialogBox');
+  const sp=document.getElementById('dialogSpeaker');
+  const tx=document.getElementById('dialogText');
+  const ch=document.getElementById('dialogChoices');
+  const ht=document.getElementById('dialogHint');
+  sp.textContent='';
+  tx.textContent='';
+  ch.innerHTML='';
+  ht.textContent='';
+  box.style.display='block';
+  G.state='dialog';
+  dialogChoicePending=true;
+  choices.forEach(c=>{
+    const btn=document.createElement('button');
+    btn.className='choice-btn';
+    btn.textContent=c.text;
+    btn.onclick=()=>{
+      if(c.action) c.action();
+      processNextDialog();
+    };
+    ch.appendChild(btn);
+  });
+}
+
+function hideDialog(){
+  document.getElementById('dialogBox').style.display='none';
+  if(G.state==='dialog') G.state='play';
+}
+
+function showDialog(speaker, text, cb){
+  queueDialogs([{speaker, text, cb}]);
+}
+
+// ============================================================
+// FLASH MESSAGE & ACHIEVEMENTS
+// ============================================================
+function flashMsg(msg){
+  const el=document.getElementById('msgFlash');
+  el.textContent=msg;
+  el.style.opacity='1';
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>{el.style.opacity='0';},2200);
+}
+
+function unlockAchievement(name){
+  if(G.achievements.includes(name)) return;
+  G.achievements.push(name);
+  const el=document.getElementById('achieveNotif');
+  el.textContent=`${t('achieve')}: ${name}`;
+  el.style.display='block';
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>{el.style.display='none';},3000);
+  saveGame(saveSlot);
+}
+
+// ============================================================
+// UI UPDATE
+// ============================================================
+function updateUI(){
+  const p=G.player;
+  document.getElementById('hpRow').style.display='block';
+  document.getElementById('statsRow').style.display='block';
+  const pct=Math.max(0,p.hp/p.maxHp*100);
+  document.getElementById('hpFill').style.width=pct+'%';
+  document.getElementById('hpNum').textContent=p.hp+'/'+p.maxHp;
+  document.getElementById('chapterLabel').textContent=`${t('chapter')}${G.chapter}${t('chapterSfx')}`;
+  document.getElementById('loveLabel').textContent=`${t('love')}:${G.love}`;
+  const skillList=Object.keys(G.skills).filter(k=>G.skills[k]).join(' ');
+  document.getElementById('skillLabel').textContent=`${t('skill')}:${skillList||'-'}`;
+
+  if(G.boss){
+    document.getElementById('bossHpRow').style.display='block';
+    const bpct=Math.max(0,G.boss.hp/G.boss.maxHp*100);
+    document.getElementById('bossHpFill').style.width=bpct+'%';
+    document.getElementById('bossHpNum').textContent=`${G.boss.name} ${G.boss.hp}/${G.boss.maxHp}`;
+    document.getElementById('bossLabel').textContent='BOSS ';
+  } else {
+    document.getElementById('bossHpRow').style.display='none';
+  }
+}
+
+// ============================================================
+// PHYSICS HELPERS
+// ============================================================
+function rectOverlap(a,b){
+  return a.x<b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y;
+}
+
+function applyGravity(obj, grav){
+  obj.vy += grav||0.7;
+  if(obj.vy>18) obj.vy=18;
+}
+
+function resolvePlatforms(obj, plats){
+  obj.x += obj.vx;
+  obj.y += obj.vy;
+  obj.onGround=false;
+  for(const p of plats){
+    if(rectOverlap(obj,p)){
+      // simple AABB
+      const ol = (obj.x+obj.w) - p.x;
+      const or2 = (p.x+p.w) - obj.x;
+      const ot = (obj.y+obj.h) - p.y;
+      const ob = (p.y+p.h) - obj.y;
+      const minX = Math.min(ol,or2);
+      const minY = Math.min(ot,ob);
+      if(minY<minX){
+        if(ot<ob){ obj.y=p.y-obj.h; obj.vy=0; obj.onGround=true; }
+        else { obj.y=p.y+p.h; obj.vy=0.5; }
+      } else {
+        if(ol<or2){ obj.x=p.x-obj.w; obj.vx=0; }
+        else { obj.x=p.x+p.w; obj.vx=0; }
+      }
+    }
+  }
+  // map bounds
+  if(obj.x<0){ obj.x=0; obj.vx=0; }
+  if(obj.x+obj.w>G.mapW){ obj.x=G.mapW-obj.w; obj.vx=0; }
+  if(obj.y>H+100){ obj.y=100; obj.vy=0; } // fell off
+}
+
+// ============================================================
+// PARTICLES
+// ============================================================
+function spawnParticles(x,y,color,count){
+  for(let i=0;i<(count||8);i++){
+    G.particles.push({
+      x,y,
+      vx:(Math.random()-0.5)*5,
+      vy:(Math.random()-0.5)*5-2,
+      life:30+Math.random()*20,
+      maxLife:50,
+      color,
+      size:2+Math.random()*3,
+    });
+  }
+}
+
+function updateParticles(){
+  G.particles = G.particles.filter(p=>{
+    p.x+=p.vx; p.y+=p.vy; p.vy+=0.1;
+    p.life--;
+    return p.life>0;
+  });
+}
+
+// ============================================================
+// PLAYER UPDATE
+// ============================================================
+function updatePlayer(){
+  const p = G.player;
+  if(G.state==='dialog') return;
+
+  // Horizontal
+  let moving=false;
+  if(keyDown('ArrowLeft')||keyDown('KeyA')){ p.vx=-5; p.facing=-1; moving=true; }
+  else if(keyDown('ArrowRight')||keyDown('KeyD')){ p.vx=5; p.facing=1; moving=true; }
+  else { p.vx *= 0.7; if(Math.abs(p.vx)<0.2) p.vx=0; }
+
+  // Dash
+  if(G.skills.dash && (keyPressed('KeyX')||keyPressed('ShiftLeft')) && p.dashCooldown<=0 && !p.dashing){
+    p.dashing=true;
+    p.vx = p.facing * 14;
+    p.invincible=20;
+    p.dashCooldown=60;
+    spawnParticles(p.x+p.w/2, p.y+p.h/2,'#8060ff',5);
+    setTimeout(()=>{ p.dashing=false; },200);
+  }
+  if(p.dashCooldown>0) p.dashCooldown--;
+
+  // Jump
+  if((keyPressed('ArrowUp')||keyPressed('Space')||keyPressed('KeyW'))){
+    if(p.onGround){ p.vy=-15; p.onGround=false; p.jumpCount=1; spawnParticles(p.x+p.w/2,p.y+p.h,'#6040a0',3); }
+    else if(G.skills.doubleJump && p.jumpCount<2){ p.vy=-13; p.jumpCount++; spawnParticles(p.x+p.w/2,p.y,'#40a0c0',4); }
+  }
+
+  // Attack
+  if((keyPressed('KeyZ')||keyPressed('KeyJ')) && p.attackCooldown<=0){
+    p.attackCooldown=18;
+    // fire bullet
+    G.bullets.push({
+      x:p.x+(p.facing>0?p.w:0),y:p.y+p.h/2-4,
+      vx:p.facing*11,vy:0,w:16,h:8,
+      dmg:p.attackPower,life:40,
+      color:'#f0e040',
+    });
+    spawnParticles(p.x+p.w/2+p.facing*15, p.y+p.h/2,'#f0e040',3);
+  }
+  if(p.attackCooldown>0) p.attackCooldown--;
+
+  // Skill (timeStop or starBurst)
+  if(keyPressed('KeyK')){
+    if(G.skills.timeStop && G.chapter>=10){
+      G.enemies.forEach(e=>{ e._frozen=180; });
+      if(G.boss) G.boss.frozen=180;
+      flashMsg(lang==='zh'?'时间暂缓！':lang==='jp'?'時間停止！':'Time Slow!');
+      spawnParticles(p.x+p.w/2,p.y+p.h/2,'#00ffff',20);
+    } else if(G.skills.starBurst){
+      // star burst: fire 8 directions
+      for(let i=0;i<8;i++){
+        const ang = i*Math.PI/4;
+        G.bullets.push({x:p.x+p.w/2,y:p.y+p.h/2,vx:Math.cos(ang)*9,vy:Math.sin(ang)*9,w:10,h:10,dmg:p.attackPower*1.5,life:35,color:'#ff60ff'});
+      }
+      flashMsg(lang==='zh'?'星爆！':lang==='jp'?'スターバースト！':'Star Burst!');
+    }
+  }
+
+  // Potion
+  if(keyPressed('KeyH')){
+    if(p.potions>0){
+      p.hp=Math.min(p.maxHp, p.hp+40);
+      p.potions--;
+      flashMsg(lang==='zh'?`血瓶 +40 (剩${p.potions})`:lang==='jp'?`ポーション +40 (残${p.potions})`:`Potion +40 (Left:${p.potions})`);
+      spawnParticles(p.x+p.w/2,p.y,'#ff4060',6);
+    } else {
+      flashMsg(t('potion_empty'));
+    }
+  }
+
+  // Map (M key)
+  if(keyPressed('KeyM')){ showStarMap(); }
+
+  applyGravity(p);
+  resolvePlatforms(p, G.platforms);
+
+  if(p.invincible>0) p.invincible--;
+
+  // Camera
+  G.camera.x = Math.max(0, Math.min(G.mapW-W, p.x - W/2 + p.w/2));
+}
+
+// ============================================================
+// STAR MAP (teleport)
+// ============================================================
+function showStarMap(){
+  const ld = LANG_DATA[lang];
+  const items = [];
+  for(let i=0;i<Math.min(G.chapter+1, 13);i++){
+    const ch = i+1;
+    items.push({
+      text: `${t('chapter')}${ch}${t('chapterSfx')} - ${ld.mapNames[i]||''}`,
+      action:()=>{ startChapter(ch); }
+    });
+  }
+  queueDialogs([{choices: items}]);
+}
+
+// ============================================================
+// ENEMY UPDATE
+// ============================================================
+function updateEnemies(){
+  const p=G.player;
+  G.enemies.forEach((e,ei)=>{
+    if(e._frozen && e._frozen>0){ e._frozen--; return; }
+    applyGravity(e,0.6);
+    // Simple AI
+    if(e.type==='melee'){
+      const dx=p.x-e.x;
+      e.vx=dx>0?2.5:-2.5;
+      e.facing=dx>0?1:-1;
+      resolvePlatforms(e, G.platforms);
+      if(rectOverlap(e,{x:p.x,y:p.y,w:p.w,h:p.h}) && p.invincible<=0){
+        p.hp-=8; p.invincible=40; G.shake=8;
+        spawnParticles(p.x+p.w/2,p.y+p.h/2,'#ff2020',5);
+        checkMasterIntervene();
+      }
+    } else if(e.type==='ranged'){
+      resolvePlatforms(e, G.platforms);
+      e.shootCd=(e.shootCd||0)-1;
+      if(e.shootCd<=0){
+        e.shootCd=120;
+        const dx=p.x-e.x; const dy=p.y-e.y;
+        const dist=Math.sqrt(dx*dx+dy*dy)||1;
+        G.bossBullets.push({x:e.x+e.w/2,y:e.y+e.h/2,vx:dx/dist*4,vy:dy/dist*4,w:8,h:8,dmg:6,life:80,color:'#4080ff',fromEnemy:true});
+      }
+    } else if(e.type==='suicide'){
+      const dx=p.x-e.x;
+      e.vx=dx>0?3.5:-3.5;
+      e.facing=dx>0?1:-1;
+      resolvePlatforms(e, G.platforms);
+      if(rectOverlap(e,{x:p.x,y:p.y,w:p.w,h:p.h}) && p.invincible<=0){
+        p.hp-=25; p.invincible=60; G.shake=12;
+        spawnParticles(e.x+e.w/2,e.y+e.h/2,'#ff8000',15);
+        e.hp=0;
+      }
+    }
+  });
+  G.enemies=G.enemies.filter(e=>e.hp>0);
+}
+
+// ============================================================
+// BULLETS
+// ============================================================
+function updateBullets(){
+  const p=G.player;
+  // Player bullets
+  G.bullets = G.bullets.filter(b=>{
+    b.x+=b.vx; b.y+=b.vy; b.life--;
+    if(b.life<=0) return false;
+    // Hit boss
+    if(G.boss && G.boss.frozen<=0 && rectOverlap(b,{x:G.boss.x,y:G.boss.y,w:G.boss.w,h:G.boss.h})){
+      G.boss.hp-=b.dmg;
+      spawnParticles(b.x,b.y,'#ffff00',4);
+      G.shake=4;
+      G.bossHit++;
+      checkBossPhase();
+      if(G.boss.hp<=0){ bossDefeated(); return false; }
+      return false;
+    }
+    // Hit enemies
+    let hitEnemy=false;
+    G.enemies.forEach(e=>{
+      if(!hitEnemy && rectOverlap(b,{x:e.x,y:e.y,w:e.w,h:e.h})){
+        e.hp-=b.dmg;
+        spawnParticles(b.x,b.y,'#ffaa00',3);
+        hitEnemy=true;
+        if(e.hp<=0) checkQuestKill(e);
+      }
+    });
+    return !hitEnemy;
+  });
+
+  // Enemy/boss bullets
+  G.bossBullets = G.bossBullets.filter(b=>{
+    b.x+=b.vx; b.y+=b.vy; b.life--;
+    if(b.life<=0) return false;
+    if(rectOverlap(b,{x:p.x,y:p.y,w:p.w,h:p.h}) && p.invincible<=0){
+      p.hp-=b.dmg; p.invincible=30; G.shake=6;
+      spawnParticles(b.x,b.y,'#ff3030',4);
+      if(G.quests.lisa && G.chapter===5) G.lisaTrialHits++;
+      checkMasterIntervene();
+      return false;
+    }
+    return true;
+  });
+}
+
+// ============================================================
+// BOSS AI
+// ============================================================
+function updateBoss(){
+  const boss=G.boss;
+  if(!boss) return;
+  const p=G.player;
+
+  if(boss.frozen>0){ boss.frozen--; return; }
+  if(boss.frozenByMaster>0){ boss.frozenByMaster--; return; }
+
+  applyGravity(boss,0.5);
+  // Move toward player
+  const dx=p.x-boss.x;
+  boss.facing=dx>0?1:-1;
+  boss.vx += dx*0.005;
+  boss.vx = Math.max(-6-G.chapter*0.15, Math.min(6+G.chapter*0.15, boss.vx));
+  resolvePlatforms(boss, G.platforms);
+
+  boss.attackCd=(boss.attackCd||0)-1;
+  boss.shootCd=(boss.shootCd||0)-1;
+  boss.specialCd=(boss.specialCd||0)-1;
+
+  // Melee
+  if(rectOverlap({x:p.x,y:p.y,w:p.w,h:p.h},{x:boss.x,y:boss.y,w:boss.w,h:boss.h}) && p.invincible<=0){
+    const dmg=boss.phase===3?25:boss.phase===2?18:12;
+    p.hp-=dmg; p.invincible=50; G.shake=10;
+    spawnParticles(p.x+p.w/2,p.y+p.h/2,'#ff0040',8);
+    checkMasterIntervene();
+  }
+
+  // Ranged
+  if(boss.shootCd<=0){
+    const cd=Math.max(30,90-G.chapter*3);
+    boss.shootCd=boss.phase===3?cd*0.5:boss.phase===2?cd*0.7:cd;
+    const count=boss.phase===3?5:boss.phase===2?3:1;
+    for(let i=0;i<count;i++){
+      const ang = boss.phase===3 ? (Math.PI*i/count - Math.PI/2) + (Math.random()-0.5)*0.5 : 0;
+      const baseVx=(p.x-(boss.x+boss.w/2));
+      const baseVy=(p.y-(boss.y+boss.h/2));
+      const dist=Math.sqrt(baseVx*baseVx+baseVy*baseVy)||1;
+      G.bossBullets.push({
+        x:boss.x+boss.w/2, y:boss.y+boss.h/2,
+        vx:(baseVx/dist*6+Math.cos(ang)*2),
+        vy:(baseVy/dist*6+Math.sin(ang)*2),
+        w:10,h:10,dmg:10+G.chapter*2,life:90,
+        color:G.chapter===13?'#c000ff':'#ff4020',
+      });
+    }
+  }
+
+  // Special (phase 2+)
+  if(boss.phase>=2 && boss.specialCd<=0){
+    boss.specialCd=240;
+    if(G.chapter===13 && boss.phase===3){
+      finalBossSpecial();
+    } else {
+      // Jump slam
+      if(boss.onGround){ boss.vy=-14; }
+    }
+  }
+}
+
+function checkBossPhase(){
+  const boss=G.boss;
+  if(!boss) return;
+  const pct=boss.hp/boss.maxHp;
+  if(pct<boss.phaseTrigger3 && boss.phase<3){
+    boss.phase=3;
+    G.bossPhase=3;
+    flashMsg(t('boss_phase3'));
+    G.shake=15;
+    spawnParticles(boss.x+boss.w/2,boss.y+boss.h/2,'#ff00ff',25);
+    if(G.chapter===13) triggerFinalPhase3();
+  } else if(pct<boss.phaseTrigger2 && boss.phase<2){
+    boss.phase=2;
+    G.bossPhase=2;
+    flashMsg(t('boss_phase2'));
+    G.shake=10;
+    spawnParticles(boss.x+boss.w/2,boss.y+boss.h/2,'#ff8000',15);
+    if(G.chapter===13) triggerFinalPhase2();
+  }
+}
+
+// ============================================================
+// FINAL BOSS SPECIAL TRIGGERS
+// ============================================================
+function triggerFinalPhase2(){
+  const ld=LANG_DATA[lang];
+  queueDialogs([
+    {speaker:MASTER_NAME, text:ld.master_first},
+  ]);
+  if(G.quests.lisa) setTimeout(()=>showDialog(WIFE1,ld.lisa_assist),1500);
+  if(G.quests.sora) setTimeout(()=>showDialog(WIFE2,ld.sora_assist),3000);
+}
+
+function triggerFinalPhase3(){
+  const ld=LANG_DATA[lang];
+  if(G.love>=50){
+    G.flags.heroineAwaken=true;
+    queueDialogs([{speaker:HEROINE, text:ld.heroine_awaken}]);
+    // Give player a boost
+    G.player.attackPower+=20;
+    spawnParticles(G.player.x+G.player.w/2,G.player.y,'#ffff80',20);
+  }
+  // King meets King scene
+  setTimeout(()=>{
+    queueDialogs([
+      {speaker:MASTER_NAME, text:ld.final_king},
+      {speaker:ALIEN_KING, text:ld.final_claude},
+      {speaker:MASTER_NAME, text:ld.final_master2},
+    ]);
+    G.boss.frozenByMaster=180;
+    setTimeout(()=>{
+      queueDialogs([{speaker:MASTER_NAME, text:ld.final_egg}]);
+    },3000);
+  },1000);
+}
+
+function finalBossSpecial(){
+  // Phase 3 barrage
+  for(let i=0;i<12;i++){
+    const ang=(Math.PI*2*i/12);
+    G.bossBullets.push({
+      x:G.boss.x+G.boss.w/2, y:G.boss.y+G.boss.h/2,
+      vx:Math.cos(ang)*7, vy:Math.sin(ang)*7,
+      w:10,h:10,dmg:15,life:100,color:'#ff00cc',
+    });
+  }
+  G.shake=15;
+}
+
+// ============================================================
+// BOSS SPAWN
+// ============================================================
+function spawnBoss(){
+  if(G.boss) return;
+  G.boss = buildBoss(G.chapter);
+  flashMsg(t('boss_appear', t('bossNames')[G.chapter-1]||''));
+  G.state='play';
+  if(G.chapter===13){
+    const ld=LANG_DATA[lang];
+    queueDialogs([{speaker:ALIEN_KING, text:ld.intro2}]);
+  }
+}
+
+// ============================================================
+// BOSS DEFEATED
+// ============================================================
+function bossDefeated(){
+  const boss=G.boss;
+  spawnParticles(boss.x+boss.w/2, boss.y+boss.h/2,'#ffe080',40);
+  G.boss=null;
+  G.bossBullets=[];
+  G.shake=20;
+
+  const ld=LANG_DATA[lang];
+  const cn=CAT[lang];
+
+  if(G.chapter===13){
+    // Final ending
+    if(G.quests.cat) queueDialogs([{speaker:cn, text:ld.cat_final(cn)}]);
+    setTimeout(()=>triggerEnding(),2000);
+  } else {
+    // Next chapter
+    const msg=lang==='zh'?`${G.boss?.name||t('bossNames')[G.chapter-1]}已被击败！`:lang==='jp'?`${t('bossNames')[G.chapter-1]}を倒した！`:`${t('bossNames')[G.chapter-1]} defeated!`;
+    flashMsg(msg);
+    // Skill unlock every 3 chapters
+    if(G.chapter===3){ G.skills.doubleJump=true; flashMsg(t('skill_unlocked','Double Jump')); }
+    if(G.chapter===6){ G.skills.dash=true; flashMsg(t('skill_unlocked','Dash')); }
+    if(G.chapter===10){ G.skills.timeStop=true; flashMsg(t('skill_unlocked','Time Slow')); }
+    if(G.chapter===12){ G.skills.starBurst=true; flashMsg(t('skill_unlocked','Star Burst')); }
+
+    unlockAchievement(`Ch.${G.chapter}`);
+    setTimeout(()=>{ startChapter(G.chapter+1); },2200);
+  }
+}
+
+// ============================================================
+// QUEST / ITEM CHECKS
+// ============================================================
+function checkQuestKill(enemy){
+  if(G.chapter===5 && !G.quests.lisa && G.lisaTrialHits<=3){
+    G.quests.lisa=true;
+    flashMsg(t('quest_done','LISA Trial'));
+    unlockAchievement('LISA Trial');
+    showDialog(WIFE1, lang==='zh'?`${WIFE1}：不错，通过了！`:lang==='jp'?`${WIFE1}：合格だ！`:`${WIFE1}: You passed!`);
+  }
+}
+
+function updateItems(){
+  const p=G.player;
+  G.items.forEach(item=>{
+    if(!item.active) return;
+    if(rectOverlap({x:p.x,y:p.y,w:p.w,h:p.h},{x:item.x,y:item.y,w:item.w,h:item.h})){
+      if(item.type==='hidden_weapon'){
+        item.active=false;
+        G.player.attackPower=50;
+        G.quests.hidden=true;
+        G.flags.hiddenFound=true;
+        flashMsg(t('hidden_weapon'));
+        spawnParticles(item.x+item.w/2,item.y,'#ffd700',20);
+        unlockAchievement('Hidden Weapon');
+      } else if(item.type==='potion'){
+        item.active=false;
+        G.player.potions=Math.min(5,G.player.potions+1);
+        flashMsg(lang==='zh'?'获得血瓶！':lang==='jp'?'ポーション取得！':'Potion obtained!');
+        spawnParticles(item.x+item.w/2,item.y,'#ff80a0',8);
+      }
+    }
+  });
+
+  // Cat quest (chapter 3, reach far right)
+  if(G.chapter===3 && !G.quests.cat && G.player.x>G.mapW-500){
+    G.quests.cat=true;
+    const cn=CAT[lang];
+    queueDialogs([{speaker:cn, text:LANG_DATA[lang].catQuest_done(cn)}]);
+    flashMsg(t('quest_done','Cat Bond'));
+    unlockAchievement('Cat Bond');
+  }
+
+  // Sora quest (ch9, reach x>1800)
+  if(G.chapter===9 && !G.quests.sora && G.player.x>1800){
+    G.quests.sora=true;
+    showDialog(WIFE2, LANG_DATA[lang].soraQuest_detail);
+    flashMsg(t('quest_done','Sora Trial'));
+    unlockAchievement('Sora Trial');
+    G.player.maxHp+=20; G.player.hp=G.player.maxHp;
+  }
+
+  // Love increase from exploring
+  if(G.chapter===8 && G.love<30 && Math.random()<0.001){
+    G.love+=2;
+    if(G.love>=30) flashMsg(t('love_up'));
+    if(G.love>=80 && !G.flags.loveMsgShown){ G.flags.loveMsgShown=true; flashMsg(t('love_max')); }
+  }
+
+  // Boss spawn when all enemies dead and reached far area
+  if(!G.boss && G.enemies.length===0 && G.player.x>G.mapW-600){
+    spawnBoss();
+  }
+}
+
+// ============================================================
+// MASTER INTERVENE
+// ============================================================
+function checkMasterIntervene(){
+  const p=G.player;
+  if(p.hp<=0) return;
+  if(p.hp<p.maxHp*0.2 && G.masterAppearCooldown<=0){
+    G.masterAppearCooldown=600;
+    // Heal slightly
+    p.hp=Math.min(p.maxHp, p.hp+15);
+    p.invincible=120;
+    spawnParticles(p.x+p.w/2-30, p.y,'#f0d060',15);
+    showDialog(MASTER_NAME, LANG_DATA[lang].master_save);
+    flashMsg(LANG_DATA[lang].master_save.split('：')[1]||'');
+  }
+  if(G.masterAppearCooldown>0) G.masterAppearCooldown--;
+}
+
+// ============================================================
+// PLAYER DEATH
+// ============================================================
+function checkPlayerDeath(){
+  const p=G.player;
+  if(p.hp<=0){
+    p.hp=0;
+    if(G.state!=='gameover'){
+      G.state='gameover';
+      spawnParticles(p.x+p.w/2,p.y+p.h/2,'#ff0000',30);
+      setTimeout(()=>{
+        showDialog('', t('gameOver'), ()=>{
+          p.hp=p.maxHp; p.x=80; p.y=420;
+          p.vx=0; p.vy=0; p.invincible=120;
+          G.state='play';
+        });
+      },500);
+    }
+  }
+}
+
+// ============================================================
+// ENDING
+// ============================================================
+function triggerEnding(){
+  const ld=LANG_DATA[lang];
+  let type='normal';
+  let text=ld.ending_normal;
+
+  const allQuests=G.quests.lisa&&G.quests.sora&&G.quests.cat&&G.quests.hidden;
+  if(allQuests && G.love>=80){
+    type='true'; text=ld.ending_true;
+    unlockAchievement('True Ending');
+  } else if(G.love>=60){
+    type='love'; text=ld.ending_love;
+    unlockAchievement('Love Ending');
+  } else if(G.quests.sora && G.quests.lisa){
+    type='inherit'; text=ld.ending_inherit;
+    unlockAchievement('Inheritance Ending');
+  }
+
+  G.state='ending';
+  G.endingType=type;
+
+  const es=document.getElementById('endingScreen');
+  const et=document.getElementById('endingText');
+  es.style.display='flex';
+  es.style.background='rgba(0,0,0,0)';
+  et.style.opacity='0';
+  et.innerHTML=text.replace(/\n/g,'<br>');
+  setTimeout(()=>{es.style.background='rgba(0,0,0,0.92)';},100);
+  setTimeout(()=>{et.style.opacity='1';},600);
+
+  es.addEventListener('click',()=>{
+    es.style.display='none';
+    localStorage.removeItem('gkc_save'+saveSlot);
+    location.reload();
+  },{once:true});
+}
+
+// ============================================================
+// RENDERING
+// ============================================================
+function getMapColor(ch){
+  const colors=['#120820','#3a0808','#081a08','#080a20','#1a1020','#081828','#181020','#1a0820','#080818','#1a0a00','#0a0818','#080820','#060020'];
+  return colors[Math.min(ch-1,12)];
+}
+
+function drawBackground(){
+  // Gradient bg
+  const grd=ctx.createLinearGradient(0,0,0,H);
+  const c=getMapColor(G.chapter);
+  grd.addColorStop(0,c);
+  grd.addColorStop(1,'#000008');
+  ctx.fillStyle=grd;
+  ctx.fillRect(0,0,W,H);
+
+  // Parallax stars
+  ctx.fillStyle='rgba(255,255,255,0.5)';
+  const starSeed=G.chapter*31337;
+  for(let i=0;i<80;i++){
+    const sx=(((starSeed+i*127)%1000)/10+G.camera.x*0.1)%W;
+    const sy=((starSeed+i*251)%500)/500*H*0.7;
+    const sr=((starSeed+i*997)%10)/10;
+    ctx.globalAlpha=0.2+sr*0.5;
+    ctx.fillRect(sx,sy,1+sr,1+sr);
+  }
+  ctx.globalAlpha=1;
+}
+
+function drawPlatforms(){
+  G.platforms.forEach(p=>{
+    ctx.fillStyle=p.color||'#2a1a3a';
+    const px=p.x-G.camera.x;
+    if(px+p.w<0||px>W) return;
+    ctx.fillRect(px,p.y,p.w,p.h);
+    // top highlight
+    ctx.fillStyle='rgba(150,100,200,0.3)';
+    ctx.fillRect(px,p.y,p.w,2);
+  });
+}
+
+function drawPlayer(){
+  const p=G.player;
+  const px=p.x-G.camera.x;
+
+  if(p.invincible>0 && Math.floor(p.invincible/4)%2===0) return;
+
+  // Shadow
+  ctx.fillStyle='rgba(0,0,0,0.3)';
+  ctx.fillRect(px+4,p.y+p.h-2,p.w-8,4);
+
+  // Body
+  const gc=playerGender==='female'?'#ff80a0':'#40c8ff';
+  ctx.fillStyle=gc;
+  ctx.fillRect(px,p.y,p.w,p.h);
+
+  // Eyes
+  const ex=p.facing>0?px+p.w-8:px+2;
+  ctx.fillStyle='#ffffff';
+  ctx.fillRect(ex,p.y+8,6,5);
+  ctx.fillStyle='#000030';
+  ctx.fillRect(ex+(p.facing>0?2:2),p.y+9,3,3);
+
+  // Weapon glow
+  const wx=p.facing>0?px+p.w:px-8;
+  ctx.fillStyle='rgba(240,220,60,0.6)';
+  ctx.fillRect(wx,p.y+p.h/2-4,8,8);
+
+  // Dash trail
+  if(p.dashing){
+    ctx.fillStyle='rgba(128,96,255,0.3)';
+    ctx.fillRect(px-p.facing*20,p.y,p.w,p.h);
+  }
+}
+
+function drawEnemies(){
+  G.enemies.forEach(e=>{
+    const ex=e.x-G.camera.x;
+    if(ex+e.w<0||ex>W) return;
+    ctx.fillStyle=e.color||'#c03030';
+    ctx.fillRect(ex,e.y,e.w,e.h);
+    // HP bar
+    const hpPct=e.hp/e.maxHp;
+    ctx.fillStyle='#400000';
+    ctx.fillRect(ex,e.y-8,e.w,4);
+    ctx.fillStyle='#ff2020';
+    ctx.fillRect(ex,e.y-8,e.w*hpPct,4);
+    // eyes
+    ctx.fillStyle='#ffcc00';
+    ctx.fillRect(ex+4,e.y+6,5,4);
+  });
+}
+
+function drawBoss(){
+  const boss=G.boss;
+  if(!boss) return;
+  const bx=boss.x-G.camera.x;
+  if(bx+boss.w<-50||bx>W+50) return;
+
+  // Glow
+  ctx.shadowColor=G.chapter===13?'#c000ff':'#ff4020';
+  ctx.shadowBlur=20;
+  const bcolor=boss.phase===3?(G.chapter===13?'#ffffff':'#ff80ff'):boss.phase===2?(G.chapter===13?'#c000ff':'#ff4060'):(G.chapter===13?'#8000c0':'#a01020');
+  ctx.fillStyle=bcolor;
+  ctx.fillRect(bx,boss.y,boss.w,boss.h);
+  ctx.shadowBlur=0;
+
+  // Boss HP bar (top)
+  const bpct=boss.hp/boss.maxHp;
+  ctx.fillStyle='rgba(0,0,0,0.6)';
+  ctx.fillRect(bx,boss.y-16,boss.w,10);
+  ctx.fillStyle=boss.phase===3?'#ff00aa':boss.phase===2?'#ff6020':'#c01010';
+  ctx.fillRect(bx,boss.y-16,boss.w*bpct,10);
+
+  // Phase indicator
+  ctx.fillStyle='rgba(255,255,255,0.8)';
+  ctx.font='10px sans-serif';
+  ctx.fillText(`P${boss.phase}`,bx+2,boss.y-4);
+
+  // Eyes (multi for chapter 13)
+  if(G.chapter===13){
+    for(let i=0;i<3;i++){
+      ctx.fillStyle='#00ffff';
+      ctx.fillRect(bx+10+i*22,boss.y+20,14,8);
+    }
+  } else {
+    ctx.fillStyle='#ffff00';
+    ctx.fillRect(bx+12,boss.y+20,15,10);
+    ctx.fillRect(bx+boss.w-27,boss.y+20,15,10);
+  }
+}
+
+function drawBullets(){
+  G.bullets.forEach(b=>{
+    const bx=b.x-G.camera.x;
+    ctx.fillStyle=b.color||'#f0e040';
+    ctx.shadowColor=b.color||'#f0e040';
+    ctx.shadowBlur=6;
+    ctx.fillRect(bx-b.w/2,b.y-b.h/2,b.w,b.h);
+  });
+  G.bossBullets.forEach(b=>{
+    const bx=b.x-G.camera.x;
+    ctx.fillStyle=b.color||'#ff4020';
+    ctx.shadowColor=b.color||'#ff4020';
+    ctx.shadowBlur=8;
+    ctx.fillRect(bx-b.w/2,b.y-b.h/2,b.w,b.h);
+  });
+  ctx.shadowBlur=0;
+}
+
+function drawItems(){
+  G.items.forEach(item=>{
+    if(!item.active) return;
+    const ix=item.x-G.camera.x;
+    if(item.type==='hidden_weapon'){
+      ctx.fillStyle='#ffd700';
+      ctx.shadowColor='#ffd700'; ctx.shadowBlur=12;
+      ctx.fillRect(ix,item.y,item.w,item.h);
+      ctx.shadowBlur=0;
+      ctx.fillStyle='rgba(255,255,255,0.8)';
+      ctx.font='8px sans-serif';
+      ctx.fillText('★',ix+4,item.y+14);
+    } else if(item.type==='potion'){
+      ctx.fillStyle='#ff4080';
+      ctx.shadowColor='#ff4080'; ctx.shadowBlur=8;
+      ctx.fillRect(ix,item.y,item.w,item.h);
+      ctx.shadowBlur=0;
+      ctx.fillStyle='#fff';
+      ctx.font='8px sans-serif';
+      ctx.fillText('+',ix+5,item.y+13);
+    }
+  });
+}
+
+function drawParticles(){
+  G.particles.forEach(p=>{
+    const a=p.life/p.maxLife;
+    ctx.globalAlpha=a;
+    ctx.fillStyle=p.color;
+    ctx.fillRect(p.x-G.camera.x-p.size/2,p.y-p.size/2,p.size,p.size);
+  });
+  ctx.globalAlpha=1;
+}
+
+function drawMap(){
+  // Right arrow hint if boss not spawned
+  if(!G.boss && G.enemies.length>0){
+    const arrowX=W-40; const arrowY=H/2;
+    ctx.fillStyle='rgba(200,180,100,0.4)';
+    ctx.font='24px sans-serif';
+    ctx.fillText('→',arrowX,arrowY);
+  }
+  // Left border fog
+  if(G.camera.x<=0){
+    const grd=ctx.createLinearGradient(0,0,80,0);
+    grd.addColorStop(0,'rgba(0,0,0,0.7)');
+    grd.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=grd;
+    ctx.fillRect(0,0,80,H);
+  }
+}
+
+function applyShake(){
+  if(G.shake>0){
+    ctx.translate((Math.random()-0.5)*G.shake*0.5,(Math.random()-0.5)*G.shake*0.5);
+    G.shake=Math.max(0,G.shake-1);
+  }
+}
+
+// ============================================================
+// MAIN GAME LOOP
+// ============================================================
+let animRunning=false;
+let lastTime=0;
+
+function startGameLoop(){
+  if(animRunning) return;
+  animRunning=true;
+  requestAnimationFrame(gameLoop);
+}
+
+function gameLoop(ts){
+  requestAnimationFrame(gameLoop);
+  const dt=Math.min(ts-lastTime,50); lastTime=ts;
+  if(!gameStarted) return;
+  if(G.state==='ending') return;
+
+  ctx.save();
+  applyShake();
+  drawBackground();
+  drawMap();
+  drawPlatforms();
+  drawItems();
+  drawEnemies();
+  drawBoss();
+  drawBullets();
+  drawParticles();
+  drawPlayer();
+  ctx.restore();
+
+  if(G.state==='play'||G.state==='boss'){
+    updatePlayer();
+    updateEnemies();
+    updateBoss();
+    updateBullets();
+    updateParticles();
+    updateItems();
+    checkPlayerDeath();
+  }
+
+  updateUI();
+  // Clear pressed keys
+  Object.keys(KEYS_PRESSED).forEach(k=>KEYS_PRESSED[k]=false);
+}
+
+// ============================================================
+// INIT ON LOAD
+// ============================================================
+window.onload=()=>{
+  resizeCanvas();
+  buildStars();
+  showMenu();
+  // Kick off background star loop for menu ambiance
+  requestAnimationFrame(function menuAnim(){
+    if(!gameStarted) requestAnimationFrame(menuAnim);
+    ctx.fillStyle='rgba(6,6,18,0.12)';
+    ctx.fillRect(0,0,W,H);
+  });
+};
+</script>
+</body>
+</html>
